@@ -5,6 +5,15 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>The Lottery Predictor Everyone Asks For | Jeffry Arevalo</title>
 <meta name="description" content="I trained a model on every Powerball drawing since 2015, all 1,374 of them. It learned exactly one thing: there is nothing to learn.">
+<meta property="og:type" content="article">
+<meta property="og:title" content="The Lottery Predictor Everyone Asks For">
+<meta property="og:description" content="I trained a model on every Powerball drawing since 2015, all 1,374 of them. It learned exactly one thing: there is nothing to learn.">
+<meta property="og:url" content="https://jeffryarevalo.github.io/lottery-predictor-article/">
+<meta property="og:image" content="https://jeffryarevalo.github.io/lottery-predictor-article/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="The Lottery Predictor Everyone Asks For">
+<meta name="twitter:description" content="I trained a model on every Powerball drawing since 2015, all 1,374 of them. It learned exactly one thing: there is nothing to learn.">
+<meta name="twitter:image" content="https://jeffryarevalo.github.io/lottery-predictor-article/og.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=DM+Sans:wght@400;500;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -102,9 +111,34 @@ tr.now td:first-child{color:var(--brick);font-weight:500}
 footer{border-top:1px solid var(--rule);margin-top:64px;padding:44px 0 72px;font-size:.9rem;color:var(--muted)}
 footer p{margin-bottom:1em;max-width:640px}
 footer .sig{font:400 1.2rem 'Instrument Serif',serif;font-style:italic;color:var(--ink);margin-bottom:1.2em}
+
+/* ---------- reading progress ---------- */
+#progress{position:fixed;top:0;left:0;height:3px;width:100%;background:var(--brick);transform:scaleX(0);transform-origin:0 50%;z-index:10;pointer-events:none}
+
+/* ---------- header entrance ---------- */
+@keyframes rise{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
+header .eyebrow{animation:rise .6s ease both}
+header h1{animation:rise .7s ease .1s both}
+header .dek{animation:rise .7s ease .22s both}
+header .byline{animation:rise .7s ease .34s both}
+
+/* ---------- scroll reveal (enabled only when JS + motion allowed) ---------- */
+html.anim .rv{opacity:0;transform:translateY(18px);transition:opacity .65s ease,transform .65s ease}
+html.anim .rv.in{opacity:1;transform:none}
+html.anim .figure.rv svg{clip-path:inset(0 100% 0 0);transition:clip-path 1.2s cubic-bezier(.25,.1,.25,1) .2s}
+html.anim .figure.rv.in svg{clip-path:inset(0)}
+
+/* ---------- the drawing: balls pop in, digits spin, verdict lands last ---------- */
+@keyframes pop{from{opacity:0;transform:scale(.5)}60%{opacity:1;transform:scale(1.12)}to{opacity:1;transform:scale(1)}}
+html.anim .receipt .ball{opacity:0}
+html.anim .receipt .ball.set{animation:pop .45s cubic-bezier(.34,1.56,.64,1) both}
+html.anim .receipt .verdict{opacity:0;transform:translateY(8px);transition:opacity .7s ease,transform .7s ease}
+html.anim .receipt.done .verdict{opacity:1;transform:none}
 </style>
 </head>
 <body>
+
+<div id="progress" aria-hidden="true"></div>
 
 <header>
   <div class="col">
@@ -239,7 +273,7 @@ footer .sig{font:400 1.2rem 'Instrument Serif',serif;font-style:italic;color:var
 
   <div class="col">
     <div class="odds">
-      <div class="n">1 <em>/</em> 292,201,338</div>
+      <div class="n">1 <em>/</em> <span id="bigodds">292,201,338</span></div>
       <div class="cap">per attempt, and no amount of history improves it</div>
     </div>
   </div>
@@ -309,6 +343,71 @@ footer .sig{font:400 1.2rem 'Instrument Serif',serif;font-style:italic;color:var
     <p>More investigations at <a href="https://jeffryarevalo.com">jeffryarevalo.com</a></p>
   </div>
 </footer>
+
+<script>
+(function(){
+  var doc = document.documentElement;
+  doc.classList.add('js');
+
+  /* reading progress */
+  var bar = document.getElementById('progress');
+  function prog(){
+    var max = doc.scrollHeight - window.innerHeight;
+    bar.style.transform = 'scaleX(' + (max > 0 ? Math.min(window.scrollY / max, 1) : 0) + ')';
+  }
+  addEventListener('scroll', prog, {passive:true});
+  addEventListener('resize', prog, {passive:true});
+  prog();
+
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  if (!('IntersectionObserver' in window)) return;
+  doc.classList.add('anim');
+
+  var els = [].slice.call(document.querySelectorAll('article .col > *, article .wide > *, article > .pull'));
+  els.forEach(function(el){ el.classList.add('rv'); });
+
+  var odds = document.getElementById('bigodds');
+  var receipt = document.querySelector('.receipt');
+
+  /* the big number counts up to 292,201,338 */
+  function countOdds(){
+    var T = 292201338, D = 2200, t0 = null;
+    function step(ts){
+      if (!t0) t0 = ts;
+      var p = Math.min((ts - t0) / D, 1);
+      var e = 1 - Math.pow(1 - p, 4);
+      odds.textContent = Math.round(T * e).toLocaleString('en-US');
+      if (p < 1) requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  }
+
+  /* the receipt runs like a live drawing: balls pop in spinning, then settle */
+  function drawBalls(){
+    var balls = [].slice.call(receipt.querySelectorAll('.ball'));
+    balls.forEach(function(b, i){
+      var final = b.textContent, max = b.classList.contains('red') ? 26 : 69;
+      setTimeout(function(){
+        b.classList.add('set');
+        var iv = setInterval(function(){ b.textContent = 1 + Math.floor(Math.random() * max); }, 55);
+        setTimeout(function(){ clearInterval(iv); b.textContent = final; }, 650);
+      }, 200 * i);
+    });
+    setTimeout(function(){ receipt.classList.add('done'); }, 200 * balls.length + 750);
+  }
+
+  var obs = new IntersectionObserver(function(entries){
+    entries.forEach(function(en){
+      if (!en.isIntersecting) return;
+      en.target.classList.add('in');
+      if (odds && en.target.contains(odds)) countOdds();
+      if (en.target === receipt) drawBalls();
+      obs.unobserve(en.target);
+    });
+  }, {threshold: 0.12, rootMargin: '0px 0px -36px 0px'});
+  els.forEach(function(el){ obs.observe(el); });
+})();
+</script>
 
 </body>
 </html>
