@@ -9,11 +9,11 @@
 <meta property="og:title" content="The Lottery Predictor Everyone Asks For">
 <meta property="og:description" content="I trained a model on every Powerball drawing since 2015, all 1,374 of them. It learned exactly one thing: there is nothing to learn.">
 <meta property="og:url" content="https://jeffryarevalo.github.io/lottery-predictor-article/">
-<meta property="og:image" content="https://jeffryarevalo.github.io/lottery-predictor-article/og.png">
+<meta property="og:image" content="https://jeffryarevalo.github.io/lottery-predictor-article/og.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="The Lottery Predictor Everyone Asks For">
 <meta name="twitter:description" content="I trained a model on every Powerball drawing since 2015, all 1,374 of them. It learned exactly one thing: there is nothing to learn.">
-<meta name="twitter:image" content="https://jeffryarevalo.github.io/lottery-predictor-article/og.png">
+<meta name="twitter:image" content="https://jeffryarevalo.github.io/lottery-predictor-article/og.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=DM+Sans:wght@400;500;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -51,6 +51,8 @@ h2{font:400 1.9rem/1.25 'Instrument Serif',serif;margin:.1em 0 .8em}
 strong{font-weight:700}
 .figure{margin:3em 0}
 .figure svg{width:100%;height:auto;display:block}
+.figure img{width:100%;height:auto;display:block;border:1px solid var(--rule)}
+.heroimg{margin:0 0 .5em}
 figcaption{font:400 .8125rem/1.6 'DM Mono',monospace;color:var(--faint);margin-top:12px;max-width:640px}
 figcaption b{color:var(--brick);font-weight:500}
 
@@ -154,6 +156,12 @@ html.anim .receipt.done .verdict{opacity:1;transform:none}
 </header>
 
 <article>
+  <div class="wide">
+    <figure class="figure heroimg">
+      <img src="images/hero.jpg" alt="A single white lottery ball casting a long shadow on paper, trailed by a wandering red line through a field of scattered grey dots." loading="eager" decoding="async">
+    </figure>
+  </div>
+
   <div class="col">
     <p class="lede">Every data scientist eventually gets the question. A friend, a coworker, an uncle at Thanksgiving: <em>"You work with data. Can't you just predict the lottery?"</em> The usual answer is a polite no and a subject change. I decided to give the question the full treatment instead: real data, a real train/test split, a real backtest. The same methodology I would use on any forecasting problem. If the predictor was going to fail, I wanted it to fail on the record, with receipts.</p>
 
@@ -302,6 +310,11 @@ html.anim .receipt.done .verdict{opacity:1;transform:none}
 
   <div class="col">
     <p>Millions of players bet birthdays (1 through 31), lucky sevens, and published hot numbers. Play those and a jackpot win is more likely to be split three ways. The only mathematically defensible "strategy" in Powerball is to play numbers other people avoid, which is, delightfully, an argument for the random quick pick and against everything this model learned.</p>
+
+    <figure class="figure">
+      <img src="images/ticket.jpg" alt="A crumpled lottery ticket on a wooden table beside a cup of coffee in soft morning light." loading="lazy" decoding="async">
+      <figcaption>A $2 purchase of a few days of daydreaming: a fair trade priced as <b>entertainment</b>, never as an investment.</figcaption>
+    </figure>
 
     <p class="kicker">The Receipt</p>
     <h2>Epilogue: the model calls its shot</h2>
